@@ -1,0 +1,64 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:agente-pessoal}",
+            "name": "Debug agente-pessoal",
+            "target": "agente-pessoal",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug agente-pessoal"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:agente-pessoal}",
+            "name": "Release agente-pessoal",
+            "target": "agente-pessoal",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release agente-pessoal"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:agente-pessoal}",
+            "name": "Debug agente",
+            "target": "agente",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug agente"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:agente-pessoal}",
+            "name": "Release agente",
+            "target": "agente",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release agente"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:agente-pessoal}",
+            "name": "Debug Agente",
+            "target": "Agente",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug Agente"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:agente-pessoal}",
+            "name": "Release Agente",
+            "target": "Agente",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release Agente"
+        }
+    ]
+}
