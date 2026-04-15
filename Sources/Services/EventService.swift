@@ -2,6 +2,7 @@ import EventKit
 import Foundation
 
 struct SimpleTasks: Sendable {
+    let id: String
     let title: String
     let list: String
     let priority: Int
@@ -97,6 +98,46 @@ class EventService {
         return events.sorted { $0.startDate < $1.startDate }
     }
 
+    func buscarTodosLembretes() async throws -> [SimpleTasks] {
+        let permited = try await eventStore.requestFullAccessToReminders()
+
+        guard permited else {
+            print("\(LogIcon.error) Permissão negada para Eventos.")
+            return []
+        }
+
+        let calendar = Calendar.current
+        let now = Date()
+
+        let dayBegining = calendar.startOfDay(for: now)
+
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
+            let dayEnding = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: tomorrow)
+        else {
+            return []
+        }
+
+        let predicate = eventStore.predicateForCompletedReminders(
+            withCompletionDateStarting: dayBegining, ending: dayEnding, calendars: nil)
+
+        return await withCheckedContinuation { continuation in
+            eventStore.fetchReminders(matching: predicate) { lembretes in
+                let lists = lembretes ?? []
+
+                let tasks = lists.map { item in
+                    SimpleTasks(
+                        id: item.calendarItemIdentifier,
+                        title: item.title ?? "Sem título",
+                        list: item.calendar.title,
+                        priority: item.priority,
+                        dueDate: item.dueDateComponents?.date
+                    )
+                }
+                continuation.resume(returning: tasks.sorted { $0.priority < $1.priority })
+            }
+        }
+    }
+
     func buscarLembretes() async throws -> [SimpleTasks] {
         let permited = try await eventStore.requestFullAccessToEvents()
 
@@ -117,6 +158,7 @@ class EventService {
 
                 let tasks = lists.map { item in
                     SimpleTasks(
+                        id: item.calendarItemIdentifier,
                         title: item.title ?? "Sem título",
                         list: item.calendar.title,
                         priority: item.priority,
@@ -126,5 +168,20 @@ class EventService {
                 continuation.resume(returning: tasks.sorted { $0.priority < $1.priority })
             }
         }
+    }
+
+    func doneById(_ id: String) throws {
+        guard let item = eventStore.calendarItem(withIdentifier: id) as? EKReminder else {
+            throw NSError(
+                domain: "EventService",
+                code: 404,
+                userInfo: [NSLocalizedDescriptionKey: "Item não encontrado"]
+            )
+        }
+
+        item.isCompleted = true
+        item.completionDate = Date()
+
+        try eventStore.save(item, commit: true)
     }
 }

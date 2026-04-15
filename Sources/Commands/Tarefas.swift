@@ -18,10 +18,11 @@ struct Tarefas: AsyncParsableCommand {
 
             if tarefas.isEmpty {
                 print("🙌 Nenhuma tarefa pendente! Ótimo momento para focar nos seus projetos")
-                return
             }
 
             let agrupadas = Dictionary(grouping: tarefas) { $0.list }
+
+            print("\nTarefas pendentes:")
 
             for lista in agrupadas.keys.sorted() {
                 print("\n\u{001B}[34m# \(lista.uppercased())\u{001B}[0m")
@@ -32,6 +33,25 @@ struct Tarefas: AsyncParsableCommand {
                         let dataStr = formatarData(item.dueDate)
 
                         print("  [ ] \(prioridadeStr)\(item.title)\(dataStr)")
+                    }
+                }
+            }
+
+            print("\n\u{001B}[1m\(LogIcon.success) Suas Tarefas Concluídas\u{001B}[0m")
+            print("-----------------------------------")
+            let tarefasConcluidas = try await service.buscarTodosLembretes()
+
+            let agrupadasCompletas = Dictionary(grouping: tarefasConcluidas) { $0.list }
+
+            for lista in agrupadasCompletas.keys.sorted() {
+                print("\n\u{001B}[34m# \(lista.uppercased())\u{001B}[0m")
+
+                if let itens = agrupadasCompletas[lista] {
+                    for item in itens {
+                        let prioridadeStr = formatarPrioridade(item.priority)
+                        let dataStr = formatarData(item.dueDate)
+
+                        print("  [x] \(prioridadeStr)\(item.title)\(dataStr)")
                     }
                 }
             }
