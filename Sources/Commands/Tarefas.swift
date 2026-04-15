@@ -17,7 +17,7 @@ struct Tarefas: AsyncParsableCommand {
             let tarefas = try await service.buscarLembretes()
 
             if tarefas.isEmpty {
-                print("🙌 Nenhuma tarefa pendente! Ótimo momento para adiantar o BIP-Backend.")
+                print("🙌 Nenhuma tarefa pendente! Ótimo momento para focar nos seus projetos")
                 return
             }
 

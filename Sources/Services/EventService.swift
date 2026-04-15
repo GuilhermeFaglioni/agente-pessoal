@@ -11,6 +11,14 @@ struct SimpleTasks: Sendable {
 class EventService {
     private let eventStore = EKEventStore()
 
+    private func buscarCalendarioSincronizado() -> EKCalendar? {
+        let calendarios = eventStore.calendars(for: .event)
+
+        return calendarios.first { cal in
+            (cal.title == "Pessoal") && cal.source.sourceType != .local
+        } ?? eventStore.defaultCalendarForNewEvents
+    }
+
     func adicionarLembrete(title: String, priority: Int = 0, dueDate: Date? = nil) async throws {
         let permited = try await eventStore.requestFullAccessToReminders()
 
@@ -52,7 +60,7 @@ class EventService {
         event.title = title
         event.startDate = begining
         event.endDate = end
-        event.calendar = eventStore.defaultCalendarForNewEvents
+        event.calendar = buscarCalendarioSincronizado()
 
         if let freq = recurrence {
             let rule = EKRecurrenceRule(
