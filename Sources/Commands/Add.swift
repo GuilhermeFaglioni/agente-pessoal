@@ -34,7 +34,30 @@ struct Add: AsyncParsableCommand {
             try await service.adicionarEvento(
                 title: name, begining: initDate, end: endDate, recurrence: frequency)
         } else {
-            try await service.adicionarLembrete(title: name)
+            let priorityInput = CLI.prompt(
+                "Prioridade (1-Alta, 5-Média, 9-Baixa ou enter para nenhuma): ")
+            let priority = Int(priorityInput) ?? 0
+
+            let dateInput = CLI.prompt("Data de entrega (DD/MM/AAAA HH:mm ou enter para nenhuma): ")
+            var finalDueDate: Date? = nil
+
+            if !dateInput.isEmpty {
+                let formatter = DateFormatter()
+                formatter.dateFormat = "dd/MM/yyyy HH:mm"
+                finalDueDate = formatter.date(from: dateInput)
+
+                if finalDueDate == nil {
+                    print(
+                        "\(LogIcon.error) Formato de data inválido. O lembrete será criado sem data."
+                    )
+                }
+            }
+
+            try await service.adicionarLembrete(
+                title: name,
+                priority: priority,
+                dueDate: finalDueDate
+            )
         }
     }
 

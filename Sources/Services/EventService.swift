@@ -1,10 +1,17 @@
 import EventKit
 import Foundation
 
+struct SimpleTasks: Sendable {
+    let title: String
+    let list: String
+    let priority: Int
+    let dueDate: Date?
+}
+
 class EventService {
     private let eventStore = EKEventStore()
 
-    func adicionarLembrete(title: String) async throws {
+    func adicionarLembrete(title: String, priority: Int = 0, dueDate: Date? = nil) async throws {
         let permited = try await eventStore.requestFullAccessToReminders()
 
         guard permited else {
@@ -14,10 +21,17 @@ class EventService {
 
         let reminder = EKReminder(eventStore: eventStore)
         reminder.title = title
+        reminder.priority = priority
+        reminder.dueDateComponents = dueDate.map {
+            Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: $0)
+        }
         reminder.calendar = eventStore.defaultCalendarForNewReminders()
 
         try eventStore.save(reminder, commit: true)
         print("\(LogIcon.success) Lembrete \(title) criado!")
+
+        let alarm = EKAlarm(relativeOffset: 0)
+        reminder.addAlarm(alarm)
     }
 
     func adicionarEvento(
@@ -73,5 +87,36 @@ class EventService {
         let events = eventStore.events(matching: predicate)
 
         return events.sorted { $0.startDate < $1.startDate }
+    }
+
+    func buscarLembretes() async throws -> [SimpleTasks] {
+        let permited = try await eventStore.requestFullAccessToEvents()
+
+        guard permited else {
+            print("\(LogIcon.error) Permissão negada para Eventos.")
+            return []
+        }
+
+        let predicate = eventStore.predicateForIncompleteReminders(
+            withDueDateStarting: nil,
+            ending: nil,
+            calendars: nil
+        )
+
+        return await withCheckedContinuation { continuation in
+            eventStore.fetchReminders(matching: predicate) { lembretes in
+                let lists = lembretes ?? []
+
+                let tasks = lists.map { item in
+                    SimpleTasks(
+                        title: item.title ?? "Sem título",
+                        list: item.calendar.title,
+                        priority: item.priority,
+                        dueDate: item.dueDateComponents?.date
+                    )
+                }
+                continuation.resume(returning: tasks.sorted { $0.priority < $1.priority })
+            }
+        }
     }
 }
