@@ -8,6 +8,7 @@ struct Agente: AsyncParsableCommand {
         abstract: "Meu Agente de Organização Pessoal",
         subcommands: [
             Work.self, Add.self, Agenda.self, PR.self, Tarefas.self, Resumo.self, Workspace.self,
+            Water.self,
         ]
     )
 }

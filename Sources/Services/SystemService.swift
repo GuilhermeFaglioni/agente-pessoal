@@ -19,4 +19,22 @@ struct SystemService {
             print("❌ Erro ao abrir \(appName): \(error)")
         }
     }
+
+    static func notificarHidratacao() {
+        let mensagem = "Vai beber água porra!"
+
+        let say = Process()
+        say.executableURL = URL(fileURLWithPath: "/usr/bin/say")
+        say.arguments = ["-v", "Luciana", mensagem]
+
+        let script = Process()
+        script.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        script.arguments = [
+            "-e",
+            "display notification \"Hora de beber água! 💧\" with title \"Agente de Organização\"",
+        ]
+
+        try? say.run()
+        try? script.run()
+    }
 }
